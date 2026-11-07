@@ -19,9 +19,10 @@ import csv
 import glob
 import os
 
+@tf.keras.utils.register_keras_serializable(package="Custom", name="Autoencoder")
 class Autoencoder(Model):
-    def __init__(self):
-        super(Autoencoder, self).__init__()
+    def __init__(self, **kwargs):
+        super(Autoencoder, self).__init__(**kwargs)
         
         self.encoder = tf.keras.Sequential([
 
@@ -112,6 +113,7 @@ class Autoencoder(Model):
                 strides=1,
                 name="DECONV4"),
     ])
+        self.build((None, 520, 3, 1))
 
 
     def call(self, x):
@@ -119,11 +121,29 @@ class Autoencoder(Model):
         decoded = self.decoder(encoded)
         return decoded
     
-    def call_encoder(self,x):
+    def call_encoder(self, x):
         encoded = self.encoder(x)
         return encoded
 
-    def set_coef(self, ruta_csv, enc_dec):
+    def get_config(self):
+        return super(Autoencoder, self).get_config()
+
+    @classmethod
+    def from_config(cls, config):
+        return cls(**config)
+
+    def set_coef_keras(self, ruta_archivo, enc_dec):
+        """
+        Carga los pesos directamente en el encoder o decoder usando load_weights de Keras.
+        """
+        if enc_dec == "encoder":
+            self.encoder.load_weights(str(ruta_archivo))
+            print(f"Pesos cargados con éxito en encoder desde: {ruta_archivo}")
+        elif enc_dec == "decoder":
+            self.decoder.load_weights(str(ruta_archivo))
+            print(f"Pesos cargados con éxito en decoder desde: {ruta_archivo}")
+
+    def set_coef_csv(self, ruta_csv, enc_dec):
         """
         Carga los coeficientes (filtros y sesgos) desde un archivo CSV y los inyecta
         en las capas correspondientes del modelo de Keras proporcionado.
@@ -191,11 +211,21 @@ class Autoencoder(Model):
 
         print(f"\nProceso finalizado. Se actualizaron {capas_actualizadas} capas.")
 
+    def set_coef(self, ruta_archivo, enc_dec):
+        """
+        Carga los coeficientes en el modelo. Soporta tanto archivos de pesos de Keras (.keras)
+        como archivos legacy en formato CSV.
+        """
+        if str(ruta_archivo).lower().endswith(".csv"):
+            self.set_coef_csv(ruta_archivo, enc_dec)
+        else:
+            self.set_coef_keras(ruta_archivo, enc_dec)
+
 
 ## Clase CNN
 
 class NN(Model):
-    def __init__(self):
+    def __init__(self, **kwargs):
         super(NN, self).__init__()
 
         self.modelNN = tf.keras.Sequential([
