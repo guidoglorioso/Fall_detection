@@ -304,34 +304,43 @@ class dataScaler:
         self.scaler.fit(datos_2d)
 
 
-def plot_stats(history):
+def plot_stats(history, save_path=None):
     loss_entrenamiento = history.history['loss']
     loss_validacion = history.history['val_loss']
-    acc = history.history['accuracy']
-    val_acc = history.history['val_accuracy']
+    acc = history.history.get('accuracy', None)
+    val_acc = history.history.get('val_accuracy', None)
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
+    if acc is not None:
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8))
+        ax1.plot(loss_entrenamiento, label='Entrenamiento (Loss)', color='blue')
+        ax1.plot(loss_validacion, label='Validación (Val Loss)', color='red')
+        ax1.set_title('Evolución del Error (Loss) durante el Entrenamiento')
+        ax1.set_xlabel('Épocas')
+        ax1.set_ylabel('Pérdida (Binary Crossentropy)')
+        ax1.legend()
+        ax1.grid(True)
 
-
-    ax1.plot(loss_entrenamiento, label='Entrenamiento (Loss)', color='blue')
-    ax1.plot(loss_validacion, label='Validación (Val Loss)', color='red')
-    ax1.set_title('Evolución del Error (Loss) durante el Entrenamiento')
-    ax1.set_xlabel('Épocas')
-    ax1.set_ylabel('Pérdida (Binary Crossentropy)')
-    ax1.legend()
-    ax1.grid(True)
-
-    ax2.plot(acc, label='Entrenamiento (Acc)', color='blue')
-    # Corregí el label de 'Acc Loss' a 'Val Acc'
-    ax2.plot(val_acc, label='Validación (Val Acc)', color='red') 
-    ax2.set_title('Evolución de la Precisión (Accuracy) durante el Entrenamiento')
-    ax2.set_xlabel('Épocas')
-    ax2.set_ylabel('Precisión [%]')
-    ax2.legend()
-    ax2.grid(True)
+        ax2.plot(acc, label='Entrenamiento (Acc)', color='blue')
+        ax2.plot(val_acc, label='Validación (Val Acc)', color='red') 
+        ax2.set_title('Evolución de la Precisión (Accuracy) durante el Entrenamiento')
+        ax2.set_xlabel('Épocas')
+        ax2.set_ylabel('Precisión [%]')
+        ax2.legend()
+        ax2.grid(True)
+    else:
+        fig, ax1 = plt.subplots(1, 1, figsize=(10, 5))
+        ax1.plot(loss_entrenamiento, label='Entrenamiento (Loss)', color='blue')
+        ax1.plot(loss_validacion, label='Validación (Val Loss)', color='red')
+        ax1.set_title('Evolución del Error (Loss) durante el Entrenamiento')
+        ax1.set_xlabel('Épocas')
+        ax1.set_ylabel('Pérdida')
+        ax1.legend()
+        ax1.grid(True)
 
     plt.tight_layout() 
-    
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        plt.savefig(save_path, dpi=150, bbox_inches='tight')
     return fig
 
 def matriz_confusion(tags,y_pred, verbose = 1): 
@@ -588,7 +597,7 @@ def extraer_features(señales):
     return matriz_features
 
 
-def graficar_distribucion_y_roc(y_reales, y_predichos_proba, bins=15):
+def graficar_distribucion_y_roc(y_reales, y_predichos_proba, bins=15, save_path=None):
     """
     Recibe etiquetas reales y probabilidades.
     Plotea el histograma de distribución normalizado (densidad) y la Curva ROC.
@@ -632,5 +641,8 @@ def graficar_distribucion_y_roc(y_reales, y_predichos_proba, bins=15):
     ax2.grid(alpha=0.3)
     
     plt.tight_layout()
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        plt.savefig(save_path, dpi=150, bbox_inches='tight')
     plt.show()
 

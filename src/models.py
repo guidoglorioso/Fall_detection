@@ -234,7 +234,7 @@ class NN(Model):
                 #layers.BatchNormalization(),
                 #layers.Dense(10, activation = 'relu', kernel_regularizer = regularizers.L2(0.01)),
                 #layers.BatchNormalization(),
-                layers.Dense(2, activation = 'relu', kernel_regularizer = regularizers.L2(0.01)), ## 4 van mejor
+                layers.Dense(4, activation = 'relu', kernel_regularizer = regularizers.L2(0.01)), ## 4 van mejor
                 layers.Dropout(0.5),
                 #layers.BatchNormalization(),
                 layers.Dense(units=1,activation="sigmoid", kernel_regularizer = regularizers.L2(0.01)),
