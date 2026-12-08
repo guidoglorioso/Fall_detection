@@ -345,7 +345,7 @@ def plot_stats(history, save_path=None):
 
 def matriz_confusion(tags,y_pred, verbose = 1): 
         # Calculamos la matriz de confusión global
-    matriz = confusion_matrix(tags, y_pred)
+    matriz = confusion_matrix(tags, y_pred, labels=[0, 1])
     if verbose: 
         print("\n=== MATRIZ DE CONFUSIÓN ===")
         print("                  Predice NO CAÍDA   Predice CAÍDA")
@@ -365,14 +365,14 @@ def stats_perfom(y_pred, tags, activity_names=None):
     y_pred = y_pred.flatten()
 
     print("=== REPORTE DE CLASIFICACIÓN ===")
-    print(classification_report(tags, y_pred, target_names=["NOT FALL (0)", "FALL (1)"]))
+    print(classification_report(tags, y_pred, labels=[0, 1], target_names=["NOT FALL (0)", "FALL (1)"], zero_division=0))
 
     # Calculamos la matriz de confusión global
     matriz_confusion(tags, y_pred)
 
 
     # --- CÁLCULO DE MÉTRICAS GLOBALES SOBRE EL TOTAL ---
-    tn, fp, fn, tp = confusion_matrix(tags, y_pred).ravel()
+    tn, fp, fn, tp = confusion_matrix(tags, y_pred, labels=[0, 1]).ravel()
     
     total_positivos_reales = tp + fn
     total_negativos_reales = tn + fp
@@ -405,6 +405,10 @@ def stats_perfom(y_pred, tags, activity_names=None):
         # FILTRO: Seleccionar solo las actividades que tienen algún FP o FN
         df_errores = df_stats[(df_stats['Falso Positivo (Predijo Caída)'] > 0) | 
                               (df_stats['Falso Negativo (Predijo No Caída)'] > 0)].copy()
+
+        if df_errores.empty:
+            print("No se registraron errores (FP ni FN) en ninguna actividad.")
+            return
         
 
         # --- DISEÑO DEL GRÁFICO ---
